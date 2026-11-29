@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {Lesson} from './model.mjs';
+const advance=(g,seconds)=>{for(let t=0;t<seconds;t+=.01)g.tick(.01);};
+let g=new Lesson(()=>.5);g.start();g.eat();assert.equal(g.candy,'desk');g.pick();assert.equal(g.candy,'hand');g.eat();assert.equal(g.candy,'mouth');g.hold(true);advance(g,1);assert.ok(g.energy>70);advance(g,1.5);assert.equal(g.eaten,1);assert.equal(g.candy,'desk');
+g=new Lesson(()=>.5);g.start();advance(g,6.31);assert.equal(g.phase,'watching');g.pick();g.eat();g.hold(true);g.tick(.01);assert.equal(g.reason,'caught');
+g=new Lesson(()=>.5);g.start();advance(g,5);g.pick();g.eat();g.hold(true);advance(g,.2);g.hold(false);advance(g,1.5);assert.equal(g.mode,'playing');
+g=new Lesson();g.start();advance(g,15);assert.equal(g.reason,'asleep');
+g=new Lesson();g.start();g.pick();g.eat();g.hold(true);g.pause();const e=g.energy;advance(g,3);assert.equal(g.energy,e);assert.equal(g.elapsed,0);assert.equal(g.held,false);g.resume();assert.equal(g.mode,'playing');
+g=new Lesson(()=>.5);g.start();for(let t=0;t<6100&&g.mode==='playing';t++){if(g.candy==='desk')g.pick();if(g.candy==='hand')g.eat();g.hold(g.phase==='teaching');g.tick(.01);}assert.equal(g.mode,'won');assert.equal(g.elapsed,60);g.start();assert.equal(g.elapsed,0);assert.equal(g.eaten,0);assert.equal(g.candy,'desk');
+console.log('PASS: candy sequence, energy refill, depletion, caught, warning release, falling asleep, pause, win, restart');
